@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TBP South GTM – Lộ Trình Garage</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#141820;--card:#1C2030;--surface:#242838;--border:#2E3348;--text:#E8E6E1;--muted:#8B8D98;--accent:#D4A843;--kv1:#C62828;--kv2:#7B1FA2;--kv3:#1565C0;--kv4:#00796B;--kv5:#E65100}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--dark);color:var(--text)}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
+.topbar .logo{font-size:14px;font-weight:800;color:var(--accent);white-space:nowrap}
+.topbar .info{font-size:10px;color:var(--muted)}
+.ztabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:48px;z-index:99;overflow-x:auto}
+.ztab{flex:1;min-width:60px;padding:10px 4px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;border:none;background:transparent;color:var(--muted);border-bottom:3px solid transparent;font-family:inherit}
+.ztab.active{color:var(--text)}
+.dtabs{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;background:var(--dark);position:sticky;top:89px;z-index:98}
+.dtab{padding:8px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:inherit;white-space:nowrap}
+.dtab.active{background:var(--surface);color:var(--text);border-color:var(--text)}
+.zone-head{padding:16px;border-bottom:1px solid var(--border)}
+.zone-head h2{font-size:17px;font-weight:800}
+.zone-head .meta{font-size:12px;color:var(--muted);margin-top:4px}
+.km-badge{display:inline-block;background:var(--accent);color:var(--dark);padding:2px 10px;border-radius:5px;font-size:12px;font-weight:700;margin-left:6px}
+.map-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 16px;padding:14px;border-radius:10px;background:#1a73e8;color:white;font-size:14px;font-weight:700;text-decoration:none;font-family:inherit;border:none;cursor:pointer;transition:background .15s}
+.map-btn:hover{background:#1557b0}
+.map-btn:active{background:#0d47a1}
+.map-btn svg{width:18px;height:18px;fill:white;flex-shrink:0}
+.start-row{padding:10px 16px;font-size:12px;color:var(--accent);font-weight:600;border-bottom:1px solid var(--border)}
+.stop{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:background .1s;text-decoration:none;color:inherit}
+.stop:hover,.stop:active{background:rgba(255,255,255,.04)}
+.snum{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:white;flex-shrink:0;margin-top:1px}
+.sinfo{flex:1;min-width:0}
+.sname{font-size:14px;font-weight:700}
+.saddr{font-size:11px;color:var(--muted);margin-top:2px}
+.sserv{font-size:11px;color:#5C9CE6;margin-top:3px}
+.sright{text-align:right;flex-shrink:0;padding-left:8px}
+.stime{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.skm{font-size:12px;font-weight:700;margin-top:2px}
+.skm.far{color:#FF8A65}
+.skm.near{color:#81C784}
+.skm.med{color:var(--muted)}
+.break-row{padding:12px 16px;font-size:12px;color:var(--muted);text-align:center;border-bottom:1px solid var(--border)}
+.summary{background:var(--card);border-top:1px solid var(--border);padding:20px 16px;margin-top:12px}
+.summary h3{font-size:14px;font-weight:800;color:var(--accent);margin-bottom:12px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.si{display:flex;justify-content:space-between;padding:6px 10px;background:rgba(255,255,255,.04);border-radius:6px;font-size:11px}
+.si .v{font-weight:700;color:var(--accent)}
+.gt{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-weight:800}
+.gt .v{color:var(--accent);font-size:20px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="logo">TBP AUTO</span>
+  <span style="width:1px;height:16px;background:var(--border)"></span>
+  <span class="info">South GTM R1 · 4/2026 · 5 KV · 11 Ngày · 96 Garage · ~880 km</span>
+</div>
+<div class="ztabs" id="ztabs"></div>
+<div class="dtabs" id="dtabs"></div>
+<div id="content"></div>
+
+<script>
+const S={lat:10.7861,lng:106.6932};
+const C=['#C62828','#7B1FA2','#1565C0','#00796B','#E65100'];
+const Z=[
+{name:'Bến Lức – Bình Chánh & Bình Tân',short:'KV1',km:213,g:26,days:[
+{title:'Ngày 1 – Bình Tân',km:65,stops:[
+{t:'08:30',n:'Thế Kỷ Auto',a:'464 KDV, An Lạc, Q. Bình Tân',s:'Sửa xe tải tổng quát · 4.3★',lat:10.716,lng:106.6147,km:15.6},
+{t:'08:48',n:'Gara Kim Phát',a:'450 KDV, An Lạc',s:'Trục Kinh Dương Vương',lat:10.7155,lng:106.6125,km:0.3},
+{t:'09:06',n:'Quyền Auto',a:'721 KDV, An Lạc',s:'Đóng mới/sửa thùng xe tải',lat:10.714,lng:106.608,km:0.7},
+{t:'09:26',n:'Hồng Phú Lộc Auto',a:'128A Lê Tấn Bê',s:'Phụ tùng chính hãng · 4.3★',lat:10.7154,lng:106.6048,km:0.5},
+{t:'09:46',n:'Garage Tấn Hùng',a:'51 QL1A, P. Bình Hưng Hòa',s:'Ngay QL1A',lat:10.758,lng:106.61,km:6.4},
+{t:'10:09',n:'Gara An Khang',a:'111 Đường M1, P. BHH',s:'5.0★ · Gầm, điện, điện lạnh',lat:10.8215,lng:106.6084,km:9.5},
+{t:'10:29',n:'Garage Hải Auto',a:'161 Bình Thành, BHH B',s:'Bảo dưỡng xe tải các loại',lat:10.8052,lng:106.588,km:3.9},
+{t:'10:49',n:'Gara Trinh Phúc',a:'5 Đ. Số 18, BHH A',s:'Mở 24/7 · 4.3★',lat:10.7764,lng:106.607,km:5.2},
+{t:'11:11',n:'Garage A. Trinh',a:'56-58 Đ. Số 3, Tân Tạo A',s:'Động cơ, hộp số · 4.5★',lat:10.7478,lng:106.5869,km:5.2},
+{t:'11:36',n:'Garage Thanh Tùng',a:'KV Tân Phú – Bình Tân',s:'4.8★ · 10+ năm kinh nghiệm',lat:10.7813,lng:106.6213,km:7.1}
+]},
+{title:'Ngày 2 – Bình Chánh',km:57,stops:[
+{t:'08:40',n:'CT Tấn Bảo',a:'B3/1 QL1A, Tân Kiên',s:'Mặt QL1A',lat:10.72,lng:106.58,km:19.4},
+{t:'09:00',n:'Cứu Hộ Thanh Tâm',a:'Trần Đại Nghĩa, Tân Kiên',s:'Cứu hộ 24/7',lat:10.718,lng:106.577,km:0.5},
+{t:'09:20',n:'Thaco An Lạc',a:'36C11 QL1A, Tân Kiên',s:'Chính hãng Thaco/Kia',lat:10.7574,lng:106.5915,km:6.3},
+{t:'09:45',n:'Garage Hùng Cường',a:'Trần Văn Giàu, Bình Chánh',s:'Uy tín nhiều năm',lat:10.71,lng:106.59,km:7.1},
+{t:'10:10',n:'Ô Tô Đông Tây',a:'D9/37 NHT, Tân Túc',s:'Hyundai/Isuzu/Hino/Veam',lat:10.702,lng:106.598,km:1.7},
+{t:'10:30',n:'Garage Đại Phát',a:'17B Bùi Thanh Khiết',s:'Bảo dưỡng tổng quát',lat:10.7,lng:106.595,km:0.5},
+{t:'11:05',n:'Garage Zone 8',a:'C7/27 Phạm Hùng, Bình Hưng',s:'4.4★ · Xe tải nặng',lat:10.7309,lng:106.6765,km:12.9},
+{t:'11:25',n:'Garage An Lộc Phú',a:'3 Phạm Hùng, Bình Hưng',s:'Trục Phạm Hùng',lat:10.732,lng:106.678,km:0.3}
+]},
+{title:'Ngày 3 – Bến Lức ⚠️',km:91,stops:[
+{t:'08:35',n:'Gara Tuấn Anh Auto',a:'2 Phạm Hùng, Bình Hưng',s:'Thiết bị hiện đại',lat:10.7315,lng:106.677,km:8.5},
+{t:'08:55',n:'Gara Phúc Thịnh',a:'Hẻm C7D, Bình Hưng',s:'Minh bạch, tận tâm',lat:10.73,lng:106.675,km:0.4},
+{t:'09:15',n:'Garage Trung Sơn',a:'2 Đường Số 4A, Bình Hưng',s:'Cứu hộ tai nạn',lat:10.729,lng:106.674,km:0.2},
+{t:'10:00',n:'Garage Quang Thiện',a:'Chân cầu Bến Lức, Long An',s:'⚠️ 32 km! Phanh, lái, động cơ',lat:10.6519,lng:106.4721,km:32.0},
+{t:'10:23',n:'Garage Ô Tô Phú',a:'13/4 QL1A, An Thạnh',s:'Điện, máy, gầm, đồng sơn',lat:10.65,lng:106.475,km:0.5},
+{t:'10:43',n:'Auto 365 Long An',a:'Số 51, Long Hiệp',s:'Hộp số tự động · 4.3★',lat:10.6398,lng:106.5305,km:8.3},
+{t:'11:06',n:'Garage 57 NHT',a:'57 Nguyễn Hữu Trí, TT. Bến Lức',s:'Xe tải, xe khách',lat:10.635,lng:106.505,km:3.8},
+{t:'11:26',n:'Đăng Kiểm 62-02D',a:'356 QL1A, Bến Lức',s:'4.4★ (239 reviews)',lat:10.633,lng:106.5006,km:0.7}
+]}
+]},
+{name:'Quận 12 – QL1A',short:'KV2',km:65,g:16,days:[
+{title:'Ngày 4 – QL1A → Thạnh Lộc',km:36,stops:[
+{t:'08:20',n:'ATOM Premium Auto',a:'123 QL1A, Tân Chánh Hiệp, Q.12',s:'Máy, gầm, điện',lat:10.862,lng:106.651,km:13.0},
+{t:'08:38',n:'Quang Trung Auto',a:'QL1A gần ngã tư QT, Trung Mỹ Tây',s:'Động cơ, hộp số, gầm',lat:10.858,lng:106.648,km:0.7},
+{t:'08:56',n:'Minh Toàn Auto',a:'50/1C QL1A, Tân Chánh Hiệp',s:'Isuzu, Hyundai, Mitsubishi',lat:10.86,lng:106.653,km:0.8},
+{t:'09:16',n:'Vạn Xuân Equipment',a:'1241 QL1A, KP1, P. Thới An',s:'Thiết bị kỹ thuật ô tô',lat:10.852,lng:106.662,km:1.8},
+{t:'09:36',n:'VSC Auto Q12',a:'QL1A cạnh KCN Tân Bình',s:'Xe tải/ben/đầu kéo, cứu hộ 24/7',lat:10.848,lng:106.645,km:2.6},
+{t:'10:01',n:'Gara An Phát',a:'01 Hà Huy Giáp, P. Thạnh Lộc',s:'Mặt đường QL1',lat:10.854,lng:106.679,km:5.1},
+{t:'10:19',n:'Gara Vui',a:'242 Hà Huy Giáp, P. Thạnh Lộc',s:'Phun xăng điện tử, hộp số TĐ',lat:10.856,lng:106.681,km:0.4},
+{t:'10:37',n:'Gara Phương Phát',a:'440A Hà Huy Giáp, P. Thạnh Lộc',s:'Động cơ, gầm, đồng sơn',lat:10.858,lng:106.683,km:0.4}
+]},
+{title:'Ngày 5 – LVK/Song Hành ✨',km:29,stops:[
+{t:'08:20',n:'Garage Minh Hùng Stars',a:'368 Hà Huy Giáp, P. Thạnh Lộc',s:'Phanh, hộp số, điện',lat:10.857,lng:106.682,km:10.8},
+{t:'08:45',n:'Gara Đại Nam',a:'58 Lê Văn Khương, P. Thới An',s:'Phụ tùng chính hãng',lat:10.849,lng:106.668,km:2.4},
+{t:'09:03',n:'Gara Thành Đạt',a:'321 LVK, P. Hiệp Thành',s:'Động cơ, hộp số tự động',lat:10.846,lng:106.665,km:0.6},
+{t:'09:21',n:'Nguyễn Hoàng Auto',a:'580 LVK, P. Thới An',s:'Nhiều năm kinh nghiệm',lat:10.85,lng:106.67,km:1.0},
+{t:'09:41',n:'Minh Thành Pesco',a:'58/1 Đường TA21, P. Thới An',s:'Cứu hộ lưu động',lat:10.847,lng:106.672,km:0.5},
+{t:'10:01',n:'Cường Auto Garage',a:'497 Lê Thị Riêng, P. Thới An',s:'Sân rộng, đầu kéo container',lat:10.845,lng:106.675,km:0.5},
+{t:'10:21',n:'Thắng Lợi Auto',a:'37 Song Hành, P. Tân Hưng Thuận',s:'Xe tải nặng, cứu hộ 24/7',lat:10.843,lng:106.66,km:2.2},
+{t:'10:46',n:'Lâm Phong Auto',a:'277 Đường Thị Mười, P. Tân Thới Hiệp',s:'Thợ nhiệt tình',lat:10.84,lng:106.655,km:0.9}
+]}
+]},
+{name:'TP. Thủ Đức',short:'KV3',km:87,g:16,days:[
+{title:'Ngày 6 – Bình Chiểu → Linh Trung',km:44,stops:[
+{t:'08:25',n:'Gara Bình Chiểu Auto',a:'75 Đ. Bình Chiểu, TP. Thủ Đức',s:'Cửa ngõ Bình Dương–Thủ Đức',lat:10.886,lng:106.725,km:15.7},
+{t:'08:45',n:'Cứu Hộ Xe Tải 24/7 TĐ',a:'KV Bình Chiểu – Trường Thọ',s:'Cứu hộ lưu động 24/7',lat:10.882,lng:106.72,km:1.0},
+{t:'09:10',n:'Phụ Tùng & Sửa Xe Isuzu Hino',a:'89 Đường Số 9, P. Linh Xuân',s:'Chuyên Isuzu, Hino chính hãng',lat:10.872,lng:106.748,km:4.4},
+{t:'09:33',n:'Gara Minh Nhật',a:'57 Cây Keo, P. Tam Phú',s:'Xe tải, đầu kéo',lat:10.865,lng:106.74,km:1.6},
+{t:'09:56',n:'Gara Ô Tô Vũ Khôi',a:'87B Quang Trung, P. Hiệp Phú',s:'Gầm, máy, điện tổng quát',lat:10.855,lng:106.735,km:1.7},
+{t:'10:21',n:'Thanh Đức Auto',a:'222B Đường Linh Trung',s:'Gần KCX Linh Trung',lat:10.868,lng:106.756,km:3.7},
+{t:'10:39',n:'Gara Linh Auto',a:'66 Đường Số 6, P. Linh Trung',s:'Phục vụ KCX Linh Trung',lat:10.866,lng:106.758,km:0.4},
+{t:'10:57',n:'M Auto',a:'25 Hoàng Diệu 2, P. Linh Trung',s:'Đa dịch vụ',lat:10.864,lng:106.755,km:0.5}
+]},
+{title:'Ngày 7 – PVĐ → Cát Lái',km:43,stops:[
+{t:'08:25',n:'Hino Sao Bắc – CN Thủ Đức',a:'120/7B QL13, P. Hiệp Bình Phước',s:'Hino chính hãng',lat:10.87,lng:106.735,km:14.0},
+{t:'08:43',n:'Kỹ Thuật Đại Hàn',a:'80 QL1A, P. Hiệp Bình Phước',s:'Xe tải nặng, KT công nghiệp',lat:10.868,lng:106.733,km:0.4},
+{t:'09:10',n:'Gara Ô Tô Cường Nguyễn',a:'1334 Phạm Văn Đồng, P. Linh Tây',s:'4.5★ (270 reviews)',lat:10.8595,lng:106.7523,km:3.1},
+{t:'09:40',n:'Gara Thiện Long',a:'130A Nguyễn Văn Hưởng, Thảo Điền',s:'Thợ lành nghề',lat:10.805,lng:106.735,km:8.6},
+{t:'10:07',n:'Garage Car Plus',a:'143 Đường 7B, P. An Phú',s:'Bảo dưỡng, chẩn đoán',lat:10.796,lng:106.742,km:1.7},
+{t:'10:30',n:'Garage Phương Nam',a:'25 Đường 14, Khu B, An Phú',s:'KTV chuyên nghiệp',lat:10.794,lng:106.74,km:0.4},
+{t:'11:00',n:'Z1 Auto Center',a:'17 Đường Số 28, P. Cát Lái',s:'Khu vực cảng Cát Lái',lat:10.77,lng:106.76,km:4.7},
+{t:'11:30',n:'Viện Auto',a:'200 Trương Văn Bang, P. Thạnh Mỹ Lợi',s:'Điện, máy, gầm tổng quát',lat:10.775,lng:106.755,km:1.1}
+]}
+]},
+{name:'Vũng Tàu – BRVT',short:'KV4',km:356,g:16,days:[
+{title:'Ngày 8 – Phú Mỹ → Bà Rịa',km:145,stops:[
+{t:'09:45',n:'Garage Đức Khang',a:'QL51, Mỹ Xuân, Tx. Phú Mỹ',s:'Thợ tay nghề cao',lat:10.558,lng:107.02,km:59.1},
+{t:'10:05',n:'Gara Huỳnh Sa – Mỹ Xuân',a:'QL51, KCN Mỹ Xuân',s:'Phục vụ KCN Mỹ Xuân',lat:10.555,lng:107.025,km:0.9},
+{t:'10:25',n:'Gara Lê Nguyễn',a:'Gần chợ Mỹ Xuân, Tx. Phú Mỹ',s:'KCN–QL51',lat:10.553,lng:107.028,km:0.5},
+{t:'10:50',n:'Gara Á Âu – CN Phú Mỹ',a:'254 Trần Hưng Đạo, KP Vạn Hạnh',s:'Công nghệ tiên tiến',lat:10.54,lng:107.04,km:2.6},
+{t:'11:10',n:'Gara Ô Tô Bảy Hoàng',a:'QL51, TT. Phú Mỹ',s:'Trục QL51',lat:10.535,lng:107.045,km:1.1},
+{t:'13:00',n:'Cứu Hộ Xe Tải 24h BRVT',a:'QL51, P. Long Hương, TP. Bà Rịa',s:'Cứu hộ 24/7 toàn tỉnh',lat:10.5,lng:107.08,km:7.4},
+{t:'13:20',n:'Gara Ô Tô Long Toàn',a:'Trương Công Định, P. Long Toàn',s:'Trung tâm Bà Rịa',lat:10.498,lng:107.083,km:0.5},
+{t:'13:40',n:'Gara Ô Tô Huỳnh Sa',a:'233 Điện Biên Phủ, P. Phước Nguyễn',s:'Uy tín lâu năm',lat:10.495,lng:107.086,km:0.6}
+]},
+{title:'Ngày 9 – Châu Đức → VT ⚠️⚠️',km:211,stops:[
+{t:'10:00',n:'Garage Châu Đức Carcare',a:'Hoàng Long, X. Hoàng Long, H. Châu Đức',s:'Uy tín Châu Đức',lat:10.62,lng:107.19,km:77.4},
+{t:'10:20',n:'Garage Đồng Tiến Châu Đức',a:'452 Hùng Vương, TT. Ngãi Giao',s:'Phân phối lốp xe',lat:10.615,lng:107.185,km:1.1},
+{t:'11:05',n:'Gara Rồng Việt',a:'42A Đường 30 Tháng 4, P.9, TP. VT',s:'⚠️ 38 km! · 4.3★',lat:10.3782,lng:107.0917,km:38.1},
+{t:'11:28',n:'Gara Ô Tô PCS',a:'680 Bình Giã, P.10, TP. VT',s:'Sửa tổng quát',lat:10.36,lng:107.085,km:2.9},
+{t:'11:51',n:'Gara Hiệp Thành',a:'654 Nguyễn An Ninh, P.8',s:'Nội thành VT',lat:10.355,lng:107.088,km:0.9},
+{t:'13:00',n:'Garage Đồng Tiến VT',a:'239/20C Lê Hồng Phong, P.8',s:'Phân phối lốp',lat:10.35,lng:107.09,km:0.8},
+{t:'13:18',n:'Gara Tân-Tú',a:'73-75 Đường 3 Tháng 2, P.8',s:'Thợ kinh nghiệm nhiều năm',lat:10.348,lng:107.088,km:0.4},
+{t:'13:38',n:'Gara Ô Tô Nhật Mỹ',a:'219B Võ Thị Sáu, P. Thắng Tam',s:'Cứu hộ 24/24h',lat:10.344,lng:107.09,km:0.7}
+]}
+]},
+{name:'Bình Dương',short:'KV5',km:159,g:16,days:[
+{title:'Ngày 10 – Dĩ An → Thuận An',km:55,stops:[
+{t:'08:30',n:'Gara ô tô Dĩ An',a:'ĐT743, P. Dĩ An, TP. Dĩ An',s:'Trục ĐT743',lat:10.905,lng:106.74,km:19.1},
+{t:'08:50',n:'Xưởng Xe Tải KCN Sóng Thần',a:'KCN Sóng Thần, P. Dĩ An',s:'Phục vụ KCN Sóng Thần',lat:10.91,lng:106.745,km:1.1},
+{t:'09:13',n:'Gara Ô Tô Trung Nguyên',a:'Đường Số 26, KCN Tân Đông Hiệp B',s:'Chuyên xe tải nặng',lat:10.895,lng:106.755,km:2.7},
+{t:'09:33',n:'Garage Trí Tài',a:'1075 ĐT743C, KP Chiêu Liêu',s:'Sơn xe, bảo dưỡng',lat:10.892,lng:106.758,km:0.6},
+{t:'09:51',n:'Garage Thuận Phát',a:'257/9B KP Chiêu Liêu, Dĩ An',s:'Khu KCN Dĩ An',lat:10.89,lng:106.76,km:0.4},
+{t:'10:26',n:'Song Hoàng Auto ⭐',a:'6/1 Bùi Hữu Nghĩa, Thuận An',s:'4.9★ (617 reviews) – Top BD!',lat:10.9212,lng:106.716,km:8.0},
+{t:'10:46',n:'Gara Hoàng Bách',a:'20 Đường Số 1, Đồng An 3, Thuận An',s:'Bảo dưỡng định kỳ',lat:10.918,lng:106.712,km:0.8},
+{t:'11:08',n:'Gara Tiến Phát Thuận An',a:'Chu Văn An, P. An Phú, TP. Thuận An',s:'Xe tải, ô tô các loại',lat:10.925,lng:106.71,km:1.1}
+]},
+{title:'Ngày 11 – TDM → Bến Cát',km:104,stops:[
+{t:'08:35',n:'Gara Thuận An',a:'Bình Chuẩn 32, P. Bình Chuẩn',s:'Khu vực Bình Chuẩn',lat:10.93,lng:106.715,km:21.8},
+{t:'08:55',n:'Cứu Hộ Anh Tuấn Thuận An',a:'QL13, KV Thuận An',s:'Cứu hộ lưu động 24/7',lat:10.935,lng:106.72,km:1.1},
+{t:'09:38',n:'Gara Sao Mai Auto',a:'46 CMT8, P. Phú Cường, TP. TDM',s:'Trung tâm Thủ Dầu Một',lat:10.975,lng:106.683,km:8.1},
+{t:'09:58',n:'Gara Ô Tô Hiệp Lợi',a:'557 Lê Hồng Phong, P. Phú Hòa',s:'3.8★',lat:10.969,lng:106.683,km:0.9},
+{t:'10:18',n:'Garage Ô Tô Thịnh Phát',a:'149 Phạm Ngọc Thạch, P. Hiệp Thành',s:'Uy tín tại Bình Dương',lat:10.972,lng:106.678,km:0.9},
+{t:'10:38',n:'Đăng Kiểm Bình Dương',a:'P. Định Hòa, TP. Thủ Dầu Một',s:'Đăng kiểm xe cơ giới',lat:10.98,lng:106.675,km:1.3},
+{t:'11:18',n:'Garage Phương Nam Tân Uyên',a:'Tổ 4, KP Tân Hóa, P. Tân Hiệp',s:'KTV chuyên nghiệp',lat:11.025,lng:106.68,km:6.8},
+{t:'13:00',n:'Gara Ô Tô Bến Cát',a:'ĐT741, TT. Mỹ Phước, TX. Bến Cát',s:'Phục vụ KCN Mỹ Phước',lat:11.105,lng:106.63,km:14.1}
+]}
+]}
+];
+
+function gmDir(stops){
+  const o=`${S.lat},${S.lng}`;
+  const d=`${stops[stops.length-1].lat},${stops[stops.length-1].lng}`;
+  const w=stops.slice(0,-1).map(s=>`${s.lat},${s.lng}`).join('|');
+  return `https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}&waypoints=${w}&travelmode=driving`;
+}
+
+function gmSearch(lat,lng,name){
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}&query_place_id=`;
+}
+
+let curZ=0,curD=0;
+
+function render(){
+  const z=Z[curZ],d=z.days[curD],color=C[curZ],stops=d.stops;
+  
+  document.getElementById('ztabs').innerHTML=Z.map((zn,i)=>`<button class="ztab${i===curZ?' active':''}" style="${i===curZ?'border-bottom-color:'+C[i]+';color:'+C[i]:''}" onclick="curZ=${i};curD=0;render()">${zn.short}</button>`).join('');
+  
+  document.getElementById('dtabs').innerHTML=z.days.map((dy,i)=>`<button class="dtab${i===curD?' active':''}" onclick="curD=${i};render()">${dy.title.replace(/Ngày \d+ – /,'')} · ${dy.km}km</button>`).join('');
+  
+  let h=`<div class="zone-head"><h2 style="color:${color}">${z.name}</h2><div class="meta">${d.title}<span class="km-badge">${d.km} km</span></div></div>`;
+  
+  h+=`<a class="map-btn" href="${gmDir(stops)}" target="_blank"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>📍 Mở lộ trình ${d.title} trên Google Maps</a>`;
+  
+  h+=`<div class="start-row">🏠 08:00 · Xuất phát: 126 Nguyễn Thị Minh Khai, Xuân Hoà</div>`;
+  
+  stops.forEach((s,i)=>{
+    const kc=s.km>=5?'far':s.km<2?'near':'med';
+    const link=gmSearch(s.lat,s.lng,s.n);
+    h+=`<a class="stop" href="${link}" target="_blank">
+      <div class="snum" style="background:${color}">${i+1}</div>
+      <div class="sinfo"><div class="sname">${s.n}</div><div class="saddr">${s.a}</div>${s.s?`<div class="sserv">${s.s}</div>`:''}</div>
+      <div class="sright"><div class="stime">${s.t}</div><div class="skm ${kc}">${s.km} km</div></div>
+    </a>`;
+  });
+  
+  h+=`<div class="break-row">🍽 Nghỉ trưa 12:00–13:00 · 🏠 Về xuất phát · Tổng ngày: ${d.km} km</div>`;
+  
+  // Summary at bottom for last day of zone
+  if(curD===z.days.length-1){
+    h+=`<div class="summary"><h3>📊 Tổng hợp 11 ngày</h3><div class="sg">`;
+    const labels=['N1·BT','N2·BC','N3·BL','N4·Q12','N5·Q12','N6·TĐ','N7·TĐ','N8·PM','N9·VT','N10·DA','N11·BC'];
+    const kms=[65,57,91,36,29,44,43,145,211,55,104];
+    labels.forEach((l,i)=>h+=`<div class="si"><span>${l}</span><span class="v">${kms[i]}km</span></div>`);
+    h+=`</div><div class="gt"><span>TỔNG 11 NGÀY · 96 GARAGE</span><span class="v">~880 km</span></div></div>`;
+  }
+  
+  document.getElementById('content').innerHTML=h;
+  window.scrollTo(0,0);
+}
+
+render();
+</script>
+</body>
+</html>
